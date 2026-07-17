@@ -6,6 +6,17 @@ Sauce for Zwift™ extends the Zwift cycling and running simulator with more sta
 pretty things.
 
 
+Documentation:
+--------
+Developer and contributor docs live in [`docs/`](docs/README.md):
+
+ * [Architecture overview](docs/architecture.md) — how Sauce connects to Zwift and serves overlays
+ * [Module map](docs/modules.md) — what each major file does
+ * [HTTP / WebSocket API](docs/api.md) — local server endpoints
+ * [Open issues & solution sketches](docs/open-issues.md) — practical approaches for upstream feature requests
+ * [Contributing](CONTRIBUTING.md) — build, run, and test locally
+
+
 Requirements:
 --------
 As of July 2022 Sauce is a full encrypted game client that "watches" your normal

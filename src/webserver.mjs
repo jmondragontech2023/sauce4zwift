@@ -1,3 +1,15 @@
+/**
+ * Built-in HTTP / WebSocket server (default port 1080).
+ *
+ * Serves:
+ * - Static overlay pages from `pages/`
+ * - REST API under `/api` (athlete, nearby, groups, RPC proxy, mods)
+ * - Live event stream at `/api/ws/events` (same emitters as Electron IPC)
+ * - Enabled mod web roots at `/mods/<id>/...`
+ *
+ * Optional HTTPS listens on port+1 when `https/key.pem` and `https/cert.pem` exist.
+ * See docs/api.md for endpoint details and security notes.
+ */
 import Express from 'express';
 import * as RPC from './rpc.mjs';
 import * as Mods from './mods.mjs';
