@@ -42,6 +42,12 @@
     "prettyDesc": "Map and elevation profile",
     "options": {"width": 0.18, "aspectRatio": 1}
 }, {
+    "type": "course-guide",
+    "file": "/pages/course-guide.html",
+    "prettyName": "Course Guide",
+    "prettyDesc": "Detect or choose a route and follow guided course actions",
+    "options": {"width": 360, "height": 520, "minWidth": 260, "minHeight": 260}
+}, {
     "type": "chat",
     "file": "/pages/chat.html",
     "prettyName": "Chat",

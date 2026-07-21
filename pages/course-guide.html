@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html tabindex="0" data-settings-key="course-guide-settings-v1">
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+        <meta name="apple-mobile-web-app-capable" content="yes"/>
+        <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline';"/>
+
+        <title>Course Guide - Sauce for Zwift™</title>
+
+        <script src="./src/preloads.js"></script>
+
+        <link rel="manifest" href="course-guide-manifest.json"/>
+        <link id="favicon" rel="shortcut icon" href="images/favicon.png"/>
+        <link rel="stylesheet" href="css/common.css"/>
+        <link rel="stylesheet" href="css/course-guide.css"/>
+
+        <script type="module">
+            import {main} from './src/course-guide.mjs';
+            main();
+        </script>
+    </head>
+    <body>
+        <div id="titlebar">
+            <header>
+                <div class="logo"><img src="images/icon128.png"/></div>
+                <div class="title">Course Guide</div>
+                <div class="mode">AUTO</div>
+                <div class="filler"></div>
+                <div class="buttons">
+                    <a class="button open-settings"
+                       href="course-guide-settings.html?width=430&height=500&child-window"
+                       title="Open settings window" target="course-guide-settings"><ms>settings</ms></a>
+                    <div title="Minimize" class="button minimize electron-only"><ms>minimize</ms></div>
+                    <div title="Close this window" class="button close electron-only"><ms>close</ms></div>
+                </div>
+            </header>
+        </div>
+        <div id="content">
+            <section class="route-picker">
+                <label>
+                    <span>World</span>
+                    <select name="course" aria-label="World"></select>
+                </label>
+                <label>
+                    <span>Route</span>
+                    <select name="route" aria-label="Route"></select>
+                </label>
+                <button class="button std use-live disabled" type="button" title="Use detected route">
+                    <ms>my_location</ms><span>Live</span>
+                </button>
+            </section>
+
+            <section class="empty-state">
+                <ms>route</ms>
+                <strong>No route detected</strong>
+                <span>Start riding or choose a route above.</span>
+            </section>
+
+            <main class="guide">
+                <section class="route-summary">
+                    <div class="route-heading">
+                        <div>
+                            <h1 class="route-name"></h1>
+                            <div class="world-name"></div>
+                        </div>
+                        <div class="remaining"></div>
+                    </div>
+                    <div class="progress-track"><div class="progress-bar"></div></div>
+                </section>
+
+                <section class="next-step">
+                    <div class="step-icon"><ms>straight</ms></div>
+                    <div class="step-copy">
+                        <div class="eyebrow">NEXT ACTION</div>
+                        <strong class="step-label">Continue straight</strong>
+                        <span class="step-distance"></span>
+                    </div>
+                    <button class="button std action-button" type="button" title="Send action to Zwift">
+                        Send
+                    </button>
+                </section>
+
+                <section class="upcoming">
+                    <h2>Up next</h2>
+                    <ol></ol>
+                </section>
+
+                <section class="direction-controls">
+                    <button class="button std" type="button" data-action="left" title="Turn left">
+                        <ms>turn_left</ms>
+                    </button>
+                    <button class="button std" type="button" data-action="straight" title="Go straight">
+                        <ms>straight</ms>
+                    </button>
+                    <button class="button std" type="button" data-action="right" title="Turn right">
+                        <ms>turn_right</ms>
+                    </button>
+                </section>
+            </main>
+        </div>
+        <div id="hintbar">
+            <div class="hint"></div>
+        </div>
+    </body>
+</html>
