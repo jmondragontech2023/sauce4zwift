@@ -1,0 +1,305 @@
+html {
+    --guide-accent: #ff7a18;
+    --guide-font-scale: 1;
+}
+
+#titlebar .mode {
+    align-self: center;
+    border: 1px solid var(--guide-accent);
+    border-radius: 1em;
+    color: var(--guide-accent);
+    font-size: 0.48em;
+    font-weight: 800;
+    line-height: 1.5;
+    margin-left: 0.6em;
+    padding: 0 0.6em;
+}
+
+#content {
+    display: flex;
+    flex-direction: column;
+    font-size: calc(0.58em * var(--guide-font-scale));
+    gap: 0.65rem;
+    overflow: auto;
+    padding: 0.65rem;
+}
+
+.route-picker {
+    display: grid;
+    grid-template-columns: minmax(5em, 0.8fr) minmax(7em, 1.5fr) auto;
+    gap: 0.4rem;
+
+    label {
+        min-width: 0;
+    }
+
+    label > span {
+        display: block;
+        font-size: 0.72em;
+        font-variant: all-small-caps;
+        font-weight: 700;
+        margin: 0 0 0.15em 0.3em;
+        opacity: 0.7;
+    }
+
+    select {
+        font-size: 0.9em;
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .use-live {
+        align-self: end;
+        font-size: 0.85em;
+        min-height: 2.1em;
+        padding: 0 0.55em;
+
+        ms {
+            margin-right: 0.15em;
+        }
+    }
+}
+
+.empty-state {
+    align-items: center;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 8em;
+    opacity: 0.7;
+    text-align: center;
+
+    ms {
+        color: var(--guide-accent);
+        font-size: 3.5em;
+        margin-bottom: 0.15em;
+    }
+
+    strong {
+        font-size: 1.25em;
+    }
+
+    span {
+        font-size: 0.85em;
+    }
+}
+
+.guide {
+    display: none;
+    flex-direction: column;
+    gap: 0.65rem;
+
+    &.available {
+        display: flex;
+    }
+}
+
+.route-summary {
+    background: rgb(255 255 255 / 7%);
+    border-radius: 0.45rem;
+    padding: 0.55rem;
+}
+
+.route-heading {
+    align-items: center;
+    display: flex;
+    gap: 1em;
+    justify-content: space-between;
+
+    h1 {
+        font-size: 1.18em;
+        line-height: 1.1;
+        margin: 0;
+    }
+
+    .world-name {
+        font-size: 0.78em;
+        opacity: 0.65;
+    }
+
+    .remaining {
+        color: var(--guide-accent);
+        flex: 0 0 auto;
+        font-size: 0.9em;
+        font-weight: 700;
+    }
+}
+
+.progress-track {
+    background: rgb(255 255 255 / 12%);
+    border-radius: 1em;
+    height: 0.35em;
+    margin-top: 0.55em;
+    overflow: hidden;
+
+    .progress-bar {
+        background: var(--guide-accent);
+        border-radius: inherit;
+        height: 100%;
+        transition: width 300ms ease;
+        width: 0;
+    }
+}
+
+.next-step {
+    align-items: center;
+    background:
+        linear-gradient(120deg, color-mix(in srgb, var(--guide-accent) 27%, transparent), transparent),
+        rgb(255 255 255 / 8%);
+    border-left: 0.22rem solid var(--guide-accent);
+    border-radius: 0.5rem;
+    display: flex;
+    gap: 0.6rem;
+    min-height: 5.2em;
+    padding: 0.7rem;
+
+    .step-icon {
+        align-items: center;
+        background: var(--guide-accent);
+        border-radius: 50%;
+        color: #111;
+        display: flex;
+        flex: 0 0 2.8em;
+        height: 2.8em;
+        justify-content: center;
+
+        ms {
+            font-size: 2em;
+        }
+    }
+
+    .step-copy {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .eyebrow {
+        font-size: 0.65em;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        opacity: 0.65;
+    }
+
+    .step-label {
+        font-size: 1.35em;
+        line-height: 1.1;
+    }
+
+    .step-distance {
+        color: var(--guide-accent);
+        font-weight: 600;
+    }
+
+    .action-button {
+        flex: 0 0 auto;
+        font-size: 0.8em;
+        min-height: 2.4em;
+    }
+}
+
+.upcoming {
+    h2 {
+        font-size: 0.85em;
+        font-variant: all-small-caps;
+        margin: 0 0 0.2rem;
+        opacity: 0.7;
+    }
+
+    ol {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    li {
+        align-items: center;
+        background: rgb(255 255 255 / 5%);
+        border-radius: 0.3rem;
+        display: grid;
+        gap: 0.5em;
+        grid-template-columns: 1.5em 1fr auto;
+        min-height: 2.3em;
+        padding: 0.25em 0.6em;
+
+        ms {
+            color: var(--guide-accent);
+        }
+
+        strong {
+            font-size: 0.85em;
+        }
+    }
+}
+
+.direction-controls {
+    display: grid;
+    gap: 0.4rem;
+    grid-template-columns: repeat(3, 1fr);
+
+    .button {
+        min-height: 2.6em;
+    }
+
+    ms {
+        font-size: 1.5em;
+    }
+}
+
+html:not(.game-connected) {
+    .direction-controls .button,
+    .action-button {
+        opacity: 0.45;
+        pointer-events: none;
+    }
+}
+
+html.compact {
+    #content,
+    .guide {
+        gap: 0.3rem;
+    }
+
+    #content {
+        padding: 0.4rem;
+    }
+
+    .next-step {
+        min-height: 3.7em;
+        padding: 0.4rem;
+    }
+}
+
+html.hide-upcoming .upcoming,
+html.hide-controls .direction-controls {
+    display: none;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@container root-html (max-width: 290px) {
+    .route-picker {
+        grid-template-columns: 1fr auto;
+
+        label:first-child {
+            display: none;
+        }
+    }
+
+    .next-step .action-button {
+        display: none;
+    }
+}
+
+@container root-html (max-height: 390px) {
+    .upcoming {
+        display: none;
+    }
+}
