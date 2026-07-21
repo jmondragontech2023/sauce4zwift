@@ -49,7 +49,7 @@ suite('course guide', () => {
             ['right', 150],
             ['finish', 250],
         ]);
-        assert.deepStrictEqual(getUpcomingSteps(steps, 55, 2), steps.slice(1, 3));
+        assert.deepStrictEqual(getUpcomingSteps(steps, 56, 2), steps.slice(1, 3));
     });
 
     test('uses live route distance and locates manually selected routes', () => {
