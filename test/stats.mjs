@@ -351,4 +351,40 @@ test.suite('stats', () => {
         assert.strictEqual(ranges2[0].from, ranges1[0].from);
         assert.strictEqual(ranges2[0].to, ranges2[0].to);
     });
+
+    test('profileToAthlete exposes bike equipment asset ids', () => {
+        const sp = new StatsProcessor({app, zwiftAPI});
+        const athlete = sp._profileToAthlete({
+            firstName: 'Test',
+            lastName: 'Rider',
+            ftp: 250,
+            male: true,
+            bikeFrame: 123456789,
+            bikeWheelFront: 111,
+            bikeWheelRear: 222,
+            virtualBikeModel: 7,
+            privacy: {},
+        });
+        assert.strictEqual(athlete.bikeFrame, 123456789);
+        assert.strictEqual(athlete.bikeWheelFront, 111);
+        assert.strictEqual(athlete.bikeWheelRear, 222);
+        assert.strictEqual(athlete.virtualBikeModel, 7);
+    });
+
+    test('getWorkoutQueue aliases getQueue', async () => {
+        const calls = [];
+        const localAPI = {
+            ...zwiftAPI,
+            getQueue: () => {
+                calls.push('getQueue');
+                return Promise.resolve([{id: 1}]);
+            },
+        };
+        const sp = new StatsProcessor({app, zwiftAPI: localAPI});
+        const viaAlias = await sp.getWorkoutQueue();
+        const viaLegacy = await sp.getQueue();
+        assert.deepStrictEqual(viaAlias, [{id: 1}]);
+        assert.deepStrictEqual(viaLegacy, [{id: 1}]);
+        assert.strictEqual(calls.length, 2);
+    });
 });

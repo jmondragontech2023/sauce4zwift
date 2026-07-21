@@ -304,7 +304,7 @@ export class SauceApp extends EventEmitter {
             'getWorkoutCollections', 'getWorkoutSchedule', 'getZwiftConnectionInfo', 'reconnectZwift',
             'toggleMarkedAthlete', 'removeFollower', 'getGameState',
             'getAthleteStats' /* DEPRECATED */, 'updateAthleteStats' /* DEPRECATED */,
-            'getQueue' /* XXX ambiguous name */
+            'getWorkoutQueue',
         ];
         for (const x of statsRPCMethods) {
             const method = this.statsProc[x];
@@ -314,6 +314,12 @@ export class SauceApp extends EventEmitter {
             }
             RPC.register(method, {scope: this.statsProc});
         }
+        // Keep legacy name for API/mod compatibility.
+        RPC.register(this.statsProc.getQueue, {
+            scope: this.statsProc,
+            name: 'getQueue',
+            deprecatedBy: this.statsProc.getWorkoutQueue,
+        });
         const envRPCMethods = [
             'getWorldMetas', 'getCourseId', 'getRoad', 'getCourseRoads', 'getRoute', 'getCourseRoutes',
             'getSegment', 'getCourseSegments', 'getRoadSegments'

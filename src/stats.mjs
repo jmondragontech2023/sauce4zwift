@@ -841,6 +841,20 @@ class ADV2QueryReductionEmitter extends QueryReductionEmitter {
 }
 
 
+/**
+ * Core live-session brain: ingests Zwift player states, maintains per-athlete
+ * stats, and emits events consumed by overlay windows and the web API.
+ *
+ * Important emitted events (subscribe via RPC source `"stats"`):
+ * - `states` — batch of nearby player states (~200ms throttle)
+ * - `nearby` — sorted nearby athletes with gaps
+ * - `groups` / `groups/v2` — pack/group summaries
+ * - `athlete/watching`, `athlete/self`, `athlete/<id>` — formatted athlete data
+ * - `athlete/watching/v2`, `athlete/self/v2`, `athlete/<id>/v2` — selective v2 payloads
+ * - `streams/watching`, `streams/self`, `streams/<id>` — time-series streams
+ * - `chat` — chat messages
+ * - `segment-results` — live segment leaderboard updates
+ */
 export class StatsProcessor extends Events.EventEmitter {
     constructor(options={}) {
         super();
@@ -1207,9 +1221,17 @@ export class StatsProcessor extends Events.EventEmitter {
         return await this.zwiftAPI.getWorkoutSchedule();
     }
 
-    // XXX ambiguous name
-    async getQueue() {
+    /**
+     * Return the athlete's scheduled / queued workouts from Zwift partners
+     * (intervals.icu, TrainingPeaks, etc.).
+     */
+    async getWorkoutQueue() {
         return await this.zwiftAPI.getQueue();
+    }
+
+    /** @deprecated Prefer {@link StatsProcessor#getWorkoutQueue}. */
+    getQueue() {
+        return this.getWorkoutQueue();
     }
 
     getZwiftConnectionInfo() {
@@ -2215,6 +2237,12 @@ export class StatsProcessor extends Events.EventEmitter {
     _profileToAthlete(p) {
         const powerMeterSources = ['Power Meter', 'Smart Trainer'];
         const minor = p.privacy && p.privacy.minor;
+        // Bike asset IDs come from the protobuf PlayerProfiles API (bulk fetch).
+        // Values are Zwift game asset hashes/ids, not human-readable model names.
+        const bikeFrame = p.bikeFrame ?? p.bike_frame;
+        const bikeWheelFront = p.bikeWheelFront ?? p.bike_wheel_front;
+        const bikeWheelRear = p.bikeWheelRear ?? p.bike_wheel_rear;
+        const virtualBikeModel = p.virtualBikeModel ?? p.virtual_bike_model;
         const o = {
             firstName: p.firstName,
             lastName: p.lastName,
@@ -2230,6 +2258,10 @@ export class StatsProcessor extends Events.EventEmitter {
             powerSourceModel: p.powerSourceModel,
             powerMeter: p.powerSourceModel ? powerMeterSources.includes(p.powerSourceModel) : undefined,
             maxHeartRate: p.maxHeartRate,
+            bikeFrame: bikeFrame || undefined,
+            bikeWheelFront: bikeWheelFront || undefined,
+            bikeWheelRear: bikeWheelRear || undefined,
+            virtualBikeModel: virtualBikeModel || undefined,
         };
         if (p.competitionMetrics) {
             o.racingScore = p.competitionMetrics.racingScore;
@@ -3641,7 +3673,7 @@ export class StatsProcessor extends Events.EventEmitter {
         try {
             await this._statesJob;
         } finally {
-            this._nearybyJob = null;
+            this._statesJob = null;
         }
     }
 

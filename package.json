@@ -69,6 +69,8 @@
       "!**/README.md",
       "!**/CONTRIBUTING.md",
       "!**/HISTORY.md",
+      "!docs",
+      "!docs/**",
       "!**/.github",
       "!**/.eslint*",
       "!**/.jest*",
