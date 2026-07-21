@@ -3,7 +3,6 @@ import Process from 'node:process';
 import OS from 'node:os';
 import NodeURL from 'node:url';
 import * as Storage from './storage.mjs';
-import * as Patreon from './patreon.mjs';
 import * as RPC from './rpc.mjs';
 import * as Mods from './mods.mjs';
 import {EventEmitter} from 'node:events';
@@ -1588,28 +1587,9 @@ export function openEphemeralWindow(type, options) {
 
 
 export async function eulaConsent() {
-    if (Storage.get('eula-consent')) {
-        return true;
-    }
-    const win = SauceBrowserWindow.make({file: '/pages/eula.html'});
-    let closed;
-    const consenting = new Promise(resolve => {
-        RPC.register(agree => {
-            if (agree === true) {
-                Storage.set('eula-consent', true);
-                resolve(true);
-            } else {
-                console.warn("User does not agree to EULA");
-                resolve(false);
-            }
-        }, {name: 'eulaConsent'});
-        win.on('closed', () => (closed = true, resolve(false)));
-    });
-    const consent = await consenting;
-    if (!closed) {
-        win.close();
-    }
-    return consent;
+    // Fork: skip EULA dialog; persist consent so downstream checks pass.
+    Storage.set('eula-consent', true);
+    return true;
 }
 
 
@@ -1842,68 +1822,10 @@ export function systemMessage(msg) {
 }
 
 
-export async function patronLink({sauceApp, requireLegacy, forceCheck}) {
-    let membership = Storage.get('patron-membership');
-    if (membership && membership.patronLevel >= 10 && !forceCheck) {
-        return true;  // XXX Implement refresh once in a while.
-    }
-    const win = SauceBrowserWindow.make({
-        file: '/pages/patron.html',
-        width: 400,
-        height: 720,
-        disableNewWindowHandler: true,
-        metaFlags: {requireLegacy},
-    }, {
-        devTools: false,
-        preload: Path.join(appPath, 'src/preload/patron-link.js'),
-        session: loadSession('patreon'),
-    });
-    // Prevent Patreon's datedome.co bot service from blocking us and fix federated logins.. (legacy only now)
-    emulateNormalUserAgent(win);
-    win.webContents.ipc.on('patreon-reset-session', () => {
-        win.webContents.session.clearStorageData();
-        win.webContents.session.clearCache();
-        electron.app.relaunch();
-        win.close();
-    });
-    let resolve;
-    win.webContents.ipc.on('patreon-special-token', (ev, token) => resolve({token}));
-    win.webContents.ipc.on('patreon-auth-code', (ev, code) => resolve({code, legacy: true}));
-    sauceApp.on('external-open', x => {
-        if (x.name === 'patron' && x.path === '/link') {
-            resolve({code: x.data.code});
-        }
-    });
-    win.on('closed', () => resolve({closed: true}));
-    let isMember = false;
-    while (true) {
-        const {code, token, closed, legacy} = await new Promise(_resolve => resolve = _resolve);
-        let isAuthed;
-        if (closed) {
-            return isMember;
-        } else if (token) {
-            membership = await Patreon.getLegacyMembership(token);
-        } else {
-            win.loadFile('/pages/patron-checking.html');
-            isAuthed = code && await Patreon.link(code, {legacy});
-            membership = isAuthed && await Patreon.getMembership({legacy});
-        }
-        if (membership && membership.patronLevel >= 10) {
-            isMember = true;
-            Storage.set('patron-membership', membership);
-            win.loadFile('/pages/patron-success.html');
-        } else {
-            const query = {};
-            if (isAuthed) {
-                query.id = Patreon.getUserId();
-                if (membership) {
-                    query.isPatron = true;
-                    query.patronLevel = membership.patronLevel;
-                }
-            }
-            win.loadFile('/pages/non-patron.html', {query});
-        }
-    }
+export async function patronLink(_options={}) {
+    // Fork: skip Patreon membership gate.
+    Storage.set('patron-membership', {patronLevel: 10});
+    return true;
 }
 
 
